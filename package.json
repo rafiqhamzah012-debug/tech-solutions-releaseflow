@@ -1,0 +1,17 @@
+{
+  "name": "tech-solutions-releaseflow",
+  "version": "1.0.0",
+  "description": "Zero-dependency release governance prototype, task board, deployment register, and CI/CD quality gate for Tech Solutions.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/unit.test.js",
+    "build": "node scripts/build.js",
+    "smoke": "node scripts/smoke-test.js",
+    "check": "node scripts/check.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "author": "Ngoc Tuong Huynh (A00124869)",
+  "license": "MIT"
+}

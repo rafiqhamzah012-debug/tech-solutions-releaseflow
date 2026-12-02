@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tech Solutions ReleaseFlow | Release Governance &amp; Task Prototype</title>
+  <link rel="stylesheet" href="./styles/app.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div>
+        <span class="badge">CI/CD Quality Gate Prototype</span>
+        <h1>Tech Solutions ReleaseFlow</h1>
+        <p class="subtitle">Client Work-Item Tracking &amp; Offline Test Environment Deployment Register</p>
+      </div>
+      <div class="header-actions">
+        <button id="seed-demo-btn" type="button" class="btn btn-secondary">Load Sample Dataset</button>
+        <button id="reset-state-btn" type="button" class="btn btn-danger-outline">Reset Local State</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Security & Scope Notice -->
+    <section class="notice-banner" aria-label="Prototype Governance Boundary">
+      <strong>Prototype Boundary Notice:</strong> State is stored locally via browser <code>localStorage</code> for offline governance simulation. Do not enter confidential production credentials or live client PII.
+    </section>
+
+    <!-- Release Analytics Summary Dashboard (UC-2b) -->
+    <section class="panel" aria-labelledby="analytics-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="analytics-heading">Automated Release Analytics Dashboard</h2>
+          <p class="panel-desc">Real-time governance indicators derived from recorded test environment deployments.</p>
+        </div>
+        <div class="filter-group">
+          <label for="env-filter">Filter Environment:</label>
+          <select id="env-filter">
+            <option value="ALL">All Environments</option>
+            <option value="Staging">Staging</option>
+            <option value="QA">QA</option>
+            <option value="UAT">UAT</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="kpi-grid" role="region" aria-label="Deployment Metrics">
+        <article class="kpi-card">
+          <span class="kpi-label">Total Logged Deployments</span>
+          <strong id="metric-total-deployments" class="kpi-value">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Avg. Deployment Duration</span>
+          <strong id="metric-avg-duration" class="kpi-value">0.0 min</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Non-Approved Releases</span>
+          <strong id="metric-non-approved" class="kpi-value kpi-warn">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Deployment Rejection Rate</span>
+          <strong id="metric-rejection-rate" class="kpi-value">0.0%</strong>
+        </article>
+      </div>
+    </section>
+
+    <!-- Two-Column Workspace: Client Task Board (UC-1) & Test Deployment Register (UC-2) -->
+    <div class="workspace-grid">
+      <!-- UC-1: Client Task Management System -->
+      <section class="panel" aria-labelledby="tasks-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="tasks-heading">Client Task Management Board</h2>
+            <p class="panel-desc">Track sprint work items across Backlog, In Progress, and Done stages.</p>
+          </div>
+        </div>
+
+        <form id="task-form" class="card-form" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="task-title">Work Item Title <span aria-hidden="true">*</span></label>
+              <input id="task-title" name="title" type="text" maxlength="100" placeholder="e.g., Implement OAuth token validation" required />
+            </div>
+            <div class="form-group form-group-sm">
+              <label for="task-priority">Priority <span aria-hidden="true">*</span></label>
+              <select id="task-priority" name="priority">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="task-description">Description</label>
+            <textarea id="task-description" name="description" rows="2" maxlength="300" placeholder="Acceptance criteria or module details..."></textarea>
+          </div>
+
+          <div class="form-footer">
+            <p id="task-error" class="error-msg" role="alert" aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary">Add Work Item</button>
+          </div>
+        </form>
+
+        <div class="kanban-board">
+          <div class="kanban-column" data-stage="Backlog">
+            <div class="column-header">
+              <h3>Backlog</h3>
+              <span id="count-backlog" class="pill">0</span>
+            </div>
+            <div id="list-backlog" class="task-list"></div>
+          </div>
+
+          <div class="kanban-column" data-stage="In Progress">
+            <div class="column-header">
+              <h3>In Progress</h3>
+              <span id="count-in-progress" class="pill">0</span>
+            </div>
+            <div id="list-in-progress" class="task-list"></div>
+          </div>
+
+          <div class="kanban-column" data-stage="Done">
+            <div class="column-header">
+              <h3>Done</h3>
+              <span id="count-done" class="pill">0</span>
+            </div>
+            <div id="list-done" class="task-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UC-2: Test Environment Deployment Log -->
+      <section class="panel" aria-labelledby="deployments-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="deployments-heading">Test Environment Deployment Log</h2>
+            <p class="panel-desc">Record non-production builds, sign-off timestamps, and remediation notes.</p>
+          </div>
+        </div>
+
+        <form id="deployment-form" class="card-form" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dep-env">Environment <span aria-hidden="true">*</span></label>
+              <select id="dep-env" name="environment">
+                <option value="Staging">Staging</option>
+                <option value="QA">QA</option>
+                <option value="UAT">UAT</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dep-version">Build Version <span aria-hidden="true">*</span></label>
+              <input id="dep-version" name="version" type="text" placeholder="e.g., v1.4.2-rc1" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dep-deployed-at">Deployment Timestamp <span aria-hidden="true">*</span></label>
+              <input id="dep-deployed-at" name="deployedAt" type="datetime-local" required />
+            </div>
+            <div class="form-group">
+              <label for="dep-approved-at">Sign-Off Timestamp <span aria-hidden="true">*</span></label>
+              <input id="dep-approved-at" name="approvedAt" type="datetime-local" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dep-status">Approval Status <span aria-hidden="true">*</span></label>
+              <select id="dep-status" name="status">
+                <option value="Approved">Approved</option>
+                <option value="Non-Approved">Non-Approved</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dep-notes">Remediation / Sign-Off Notes</label>
+              <input id="dep-notes" name="notes" type="text" maxlength="240" placeholder="e.g., Smoke suite verified / Rollback triggered" />
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <p id="deployment-error" class="error-msg" role="alert" aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary">Log Deployment</button>
+          </div>
+        </form>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Env</th>
+                <th>Version</th>
+                <th>Duration</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="deployment-tbody">
+              <tr>
+                <td colspan="6" class="empty-cell">No deployment records logged yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>Tech Solutions ReleaseFlow &bull; ATW306 Advanced Tech: Work-Integrated Learning &bull; Zero-Dependency ES6+ Architecture</p>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+name: ReleaseFlow CI/CD Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Principle of least privilege aligned with NIST SP 800-218 (SSDF)
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  verify-quality-gate:
+    name: Quality Gate (Unit Tests, Build & HTTP Smoke)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Provision Node.js v20 runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run 11 automated unit tests
+        run: npm test
+
+      - name: Compile static bundle into dist/
+        run: npm run build
+
+      - name: Execute HTTP smoke verification against dist/
+        run: npm run smoke
+
+      - name: Setup GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      - name: Upload verified staging artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy-staging:
+    name: Deploy Verified Bundle to GitHub Pages
+    needs: verify-quality-gate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy artifact to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
